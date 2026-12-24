@@ -110,3 +110,24 @@ async def test_two_factor_flow(hass, aioclient_mock, zones):
     result = await hass.config_entries.flow.async_configure(result["flow_id"], TRACKING)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert "password" not in result["data"] and "code" not in result["data"]
+
+
+async def test_api_token_instead_of_password(hass, aioclient_mock, zones):
+    mock_login(aioclient_mock)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"url": URL, "email": "a@b.c"})
+    assert result["errors"] == {"base": "login_missing"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"url": URL, "token": " my-token "}
+    )
+    assert result["step_id"] == "tracking"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], TRACKING)
+    assert result["data"]["token"] == "my-token"
+    assert not any(str(c[1]).endswith("/api/auth/token") for c in aioclient_mock.mock_calls)
+
+
+async def test_rejected_api_token(hass, aioclient_mock):
+    aioclient_mock.get(f"{URL}/api/me", status=401)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"url": URL, "token": "old"})
+    assert result["errors"] == {"base": "invalid_token"}

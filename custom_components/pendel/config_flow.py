@@ -30,19 +30,24 @@ TOTP_SCHEMA = vol.Schema(
     }
 )
 
+# Either e-mail and password, or an API token (accounts that only use single sign-on)
+LOGIN_FIELDS = {
+    vol.Optional(CONF_EMAIL): selector.TextSelector(
+        selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL, autocomplete="username")
+    ),
+    vol.Optional(CONF_PASSWORD): selector.TextSelector(
+        selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD, autocomplete="current-password")
+    ),
+    vol.Optional(CONF_TOKEN): selector.TextSelector(
+        selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD, autocomplete="off")
+    ),
+}
 USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_URL): selector.TextSelector(
             selector.TextSelectorConfig(type=selector.TextSelectorType.URL)
         ),
-        vol.Required(CONF_EMAIL): selector.TextSelector(
-            selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL, autocomplete="username")
-        ),
-        vol.Required(CONF_PASSWORD): selector.TextSelector(
-            selector.TextSelectorConfig(
-                type=selector.TextSelectorType.PASSWORD, autocomplete="current-password"
-            )
-        ),
+        **LOGIN_FIELDS,
     }
 )
 
@@ -93,11 +98,14 @@ class PendelConfigFlow(ConfigFlow, domain=DOMAIN):
         self._credentials: dict[str, Any] = {}  # kept in memory only while a 2FA code is asked for
 
     async def _login(self, user_input: dict[str, Any], code: str | None = None) -> dict[str, str]:
-        """Create a token; returns form errors (`totp` = a 2FA code is needed)."""
+        """Check the given token or create one; returns form errors (`totp` = a 2FA code is needed)."""
+        given = (user_input.get(CONF_TOKEN) or "").strip()
+        if not given and not (user_input.get(CONF_EMAIL) and user_input.get(CONF_PASSWORD)):
+            return {"base": "login_missing"}
         session = async_get_clientsession(self.hass)
         url = normalize_url(user_input[CONF_URL])
         try:
-            token = await PendelClient.create_token(
+            token = given or await PendelClient.create_token(
                 session, url, user_input[CONF_EMAIL], user_input[CONF_PASSWORD], code
             )
             me = await PendelClient(session, url, token).me()
@@ -105,7 +113,7 @@ class PendelConfigFlow(ConfigFlow, domain=DOMAIN):
             self._credentials = user_input
             return {"base": "invalid_totp"} if err.invalid else {"totp": "required"}
         except PendelAuthError:
-            return {"base": "invalid_auth"}
+            return {"base": "invalid_token" if given else "invalid_auth"}
         except PendelError:
             return {"base": "cannot_connect"}
         self._url, self._token, self._name = url, token, me["display_name"]
@@ -175,10 +183,9 @@ class PendelConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_totp()
             if not errors:
                 return self._finish_reauth()
-        schema = vol.Schema({vol.Required(CONF_EMAIL): str, vol.Required(CONF_PASSWORD): str})
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=schema,
+            data_schema=vol.Schema(LOGIN_FIELDS),
             errors=errors,
             description_placeholders={"url": entry.data[CONF_URL]},
         )

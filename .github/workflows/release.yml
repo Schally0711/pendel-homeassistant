@@ -13,14 +13,14 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check version
         run: |
           manifest="$(python3 -c 'import json; print(json.load(open("custom_components/pendel/manifest.json"))["version"])')"
           [ "v$manifest" = "${GITHUB_REF_NAME}" ] || { echo "manifest.json has $manifest, tag is ${GITHUB_REF_NAME}"; exit 1; }
       - name: Zip
         run: cd custom_components/pendel && zip -r ../../pendel.zip . -x '__pycache__/*'
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: pendel.zip
           prerelease: ${{ startsWith(github.ref_name, 'v0.') }}

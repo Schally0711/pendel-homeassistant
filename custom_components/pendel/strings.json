@@ -7,10 +7,12 @@
         "data": {
           "url": "Address",
           "email": "Email",
-          "password": "Password"
+          "password": "Password",
+          "token": "API token"
         },
         "data_description": {
-          "url": "e.g. {example_url}"
+          "url": "e.g. {example_url}",
+          "token": "Only if you log in to Pendel without a password (single sign-on): create a token in Pendel under Settings → Integrations and leave email and password empty."
         }
       },
       "totp": {
@@ -39,7 +41,11 @@
         "description": "Pendel ({url}) rejected the token. Sign in again to create a new one.",
         "data": {
           "email": "Email",
-          "password": "Password"
+          "password": "Password",
+          "token": "API token"
+        },
+        "data_description": {
+          "token": "Only if you log in to Pendel without a password (single sign-on): create a token in Pendel under Settings → Integrations and leave email and password empty."
         }
       }
     },
@@ -48,7 +54,9 @@
       "invalid_auth": "Wrong email or password (or too many attempts).",
       "required_for_tracking": "Required for automatic tracking.",
       "same_zone": "Home and office must be different zones.",
-      "invalid_totp": "The code is invalid or has already been used."
+      "invalid_totp": "The code is invalid or has already been used.",
+      "login_missing": "Enter email and password, or an API token.",
+      "invalid_token": "Pendel rejected the API token."
     },
     "abort": {
       "already_configured": "This Pendel account is already configured.",

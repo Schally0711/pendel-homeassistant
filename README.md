@@ -54,6 +54,8 @@ deiner Home-Assistant-Konfiguration kopieren und neu starten.
    Zwei-Faktor-Anmeldung zusätzlich den Code. Home Assistant erstellt sich damit einen eigenen API-Token; das
    Passwort wird nicht gespeichert. Der Token erscheint in Pendel unter *Einstellungen → Integrationen* und kann dort
    widerrufen werden.
+   Meldest du dich bei Pendel nur per Single Sign-on an, erstelle dort selbst einen Token und trage ihn im Feld
+   **API-Token** ein (E-Mail und Passwort bleiben leer).
 2. **Automatische Erfassung:** Person sowie die Zonen für Zuhause und Büro wählen. Die Integration trägt die Zonen in
    die Orte in Pendel ein. Ohne automatische Erfassung gibt es nur Sensoren und Knöpfe.
 
@@ -135,6 +137,7 @@ Fehler und Ideen bitte als [Issue](https://github.com/Schally0711/pendel-homeass
   *Integration*) → download *Pendel* → restart. Or copy `custom_components/pendel` manually.
 - **Set up:** *Settings → Devices & services → Add integration → Pendel*: Pendel address, e-mail, password (and the
   2FA code if enabled; the password is not stored, HA creates its own API token), then the person and the home/office zones.
+  Without a Pendel password (single sign-on), create an API token in Pendel and enter that instead.
 - **Entities:** status, status since, worked today, target today, remaining today, flexitime balance, worked/target this
   week, breaks today, commute today, vacation remaining, next time off; buttons to start home office / office,
   start/end break, finish work. Updated every minute.

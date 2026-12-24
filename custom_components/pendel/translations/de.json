@@ -7,10 +7,12 @@
         "data": {
           "url": "Adresse",
           "email": "E-Mail",
-          "password": "Passwort"
+          "password": "Passwort",
+          "token": "API-Token"
         },
         "data_description": {
-          "url": "z. B. {example_url}"
+          "url": "z. B. {example_url}",
+          "token": "Nur wenn du dich ohne Passwort bei Pendel anmeldest (Single Sign-on): In Pendel unter Einstellungen → Integrationen einen Token erstellen und E-Mail und Passwort leer lassen."
         }
       },
       "totp": {
@@ -39,7 +41,11 @@
         "description": "Pendel ({url}) hat den Token abgelehnt. Melde dich erneut an, um einen neuen zu erstellen.",
         "data": {
           "email": "E-Mail",
-          "password": "Passwort"
+          "password": "Passwort",
+          "token": "API-Token"
+        },
+        "data_description": {
+          "token": "Nur wenn du dich ohne Passwort bei Pendel anmeldest (Single Sign-on): In Pendel unter Einstellungen → Integrationen einen Token erstellen und E-Mail und Passwort leer lassen."
         }
       }
     },
@@ -48,7 +54,9 @@
       "invalid_auth": "E-Mail oder Passwort falsch (oder zu viele Versuche).",
       "required_for_tracking": "Für die automatische Erfassung erforderlich.",
       "same_zone": "Zuhause und Büro müssen verschiedene Zonen sein.",
-      "invalid_totp": "Der Code ist ungültig oder wurde schon verwendet."
+      "invalid_totp": "Der Code ist ungültig oder wurde schon verwendet.",
+      "login_missing": "E-Mail und Passwort oder einen API-Token eingeben.",
+      "invalid_token": "Pendel hat den API-Token abgelehnt."
     },
     "abort": {
       "already_configured": "Dieses Pendel-Konto ist bereits eingerichtet.",
