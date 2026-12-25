@@ -3,4 +3,4 @@ ruff==0.17.8
 # Versions from Home Assistant's package_constraints.txt; newer ones break the test plugin
 bleak==3.0.2
 bluetooth-auto-recovery==1.6.4
-habluetooth==7.1.2
+habluetooth==10.0.1
